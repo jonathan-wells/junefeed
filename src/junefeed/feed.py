@@ -130,6 +130,7 @@ class EntryCollection:
         self.entries = entries
         self.config = Config()
         self.history = History()
+        self.failed_feeds: list[str] = []
 
     @classmethod
     def from_cached(
@@ -149,15 +150,26 @@ class EntryCollection:
         """Initialize EntryCollection directly from RSS feeds."""
         cached_collection = EntryCollection.from_cached(history)
         await cached_collection.refresh()
-        return cls(cached_collection.entries)
+        collection = cls(cached_collection.entries)
+        collection.failed_feeds = cached_collection.failed_feeds
+        return collection
 
     async def refresh(self) -> None:
-        """Fetch new entries from source feeds."""
+        """Fetch new entries from source feeds.
+
+        Feeds that cannot be fetched are skipped and their names recorded in
+        `failed_feeds`, so one bad feed does not prevent the others loading.
+        """
         cached_entry_titles = [entry.title for entry in self.entries]
+        self.failed_feeds = []
         for name, url in self.config.feeds.items():
-            # Reverse list so most recent items in feed are displayed first.
             feed = Feed(url, name)
-            feed_entries = await feed.get_entries()
+            try:
+                feed_entries = await feed.get_entries()
+            except Exception:
+                self.failed_feeds.append(name)
+                continue
+            # Reverse list so most recent items in feed are displayed first.
             for entry in feed_entries[::-1]:
                 if entry.title in cached_entry_titles:
                     continue
@@ -232,7 +244,10 @@ class Feed:
         """Returns list of entries populated with data from feed."""
         if len(self._entries) == 0:
             rawfeed = await asyncio.to_thread(self._parse, self.url)
-            if rawfeed.bozo:
+            # feedparser sets `bozo` for minor problems too (e.g. encoding
+            # mismatches) while still returning usable entries, so only treat
+            # it as a failure when nothing could be parsed.
+            if rawfeed.bozo and not rawfeed.get('entries'):
                 raise ValueError(f'Could not access feed "{self.url}"')
             for entry in rawfeed.entries:
                 entry['feed'] = self.name
