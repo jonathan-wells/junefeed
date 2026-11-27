@@ -4,6 +4,8 @@ import yaml
 
 
 class Config:
+    """Configuration manager for Junefeed."""
+
     def __init__(self):
         config_dir = Path.home() / '.config' / 'junefeed'
         config_dir.mkdir(exist_ok=True, parents=True)
@@ -23,8 +25,11 @@ class Config:
         }
 
     def add_feed(self, name: str, url: str) -> None:
+        """Add a new feed to the collection, checking if already exists."""
         if name in self.feeds:
             raise KeyError(f'Feed "{name}" already exists')
+        elif url in self.feeds.values():
+            raise KeyError(f'Feed URL "{url}" already exists')
         self.feeds[name] = url
         self._config['feeds'].append({'name': name, 'url': url})
         self.write_config()
