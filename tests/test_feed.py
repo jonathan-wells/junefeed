@@ -3,7 +3,7 @@ import json
 from typing import Iterator
 from feedparser.util import FeedParserDict
 
-from junefeed.feed import Entry, EntryCollection, Feed
+from junefeed.models import Entry, EntryCollection, Feed
 
 
 class TestEntry:
