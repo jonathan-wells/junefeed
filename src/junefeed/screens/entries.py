@@ -62,10 +62,7 @@ class EntryCollectionScreen(Screen):
         return self[self.idx]
 
     def entry_to_widget(self, entry):
-        widget = Static(entry.oneliner(self._feedpad))
-        widget.styles.text_wrap = 'nowrap'
-        widget.styles.text_overflow = 'clip'
-        return widget
+        return Static(entry.oneliner(self._feedpad))
 
     def build_widgets(self, entry_collection: EntryCollection) -> list:
         widgets = []
@@ -77,11 +74,10 @@ class EntryCollectionScreen(Screen):
         return widgets
 
     def compose(self) -> ComposeResult:
-        self.screen.styles.background = '#191724'
         self.widgets = self.build_widgets(self.visible_entries)
         if not self.widgets:
             # Kept out of self.widgets so it is never treated as an entry.
-            yield Static(f'[#908caa]{self.empty_message()}[/]')
+            yield Static(self.empty_message(), classes='empty-message')
         yield from self.widgets
 
     def empty_message(self) -> str:
@@ -96,8 +92,6 @@ class EntryCollectionScreen(Screen):
 
     def on_mount(self) -> None:
         self.screen.show_horizontal_scrollbar = True
-        self.screen.styles.scrollbar_size_horizontal = 10
-        self.screen.styles.scrollbar_size_vertical = 0
         self.highlight_current()
 
     def go_to(self):

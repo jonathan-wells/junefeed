@@ -11,7 +11,6 @@ class SingleEntryScreen(Screen):
         self.entry = entry
 
     def compose(self) -> ComposeResult:
-        self.screen.styles.background = '#191724'
         self.widget = Static(str(self.entry))
         yield self.widget
 

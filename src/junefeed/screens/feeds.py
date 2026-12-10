@@ -13,11 +13,5 @@ class FeedScreen(Screen):
         self.feeds = [Feed(url, name) for (name, url) in config.feeds.items()]
 
     def compose(self) -> ComposeResult:
-        self.screen.styles.background = '#191724'
-        self.widgets = []
-        for feed in self.feeds:
-            widget = Static(str(feed))
-            widget.styles.text_wrap = 'nowrap'
-            widget.styles.text_overflow = 'clip'
-            self.widgets.append(widget)
+        self.widgets = [Static(str(feed)) for feed in self.feeds]
         yield from self.widgets

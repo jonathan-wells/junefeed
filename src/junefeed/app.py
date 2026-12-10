@@ -8,6 +8,7 @@ from junefeed.state import Config, Keybindings
 from junefeed.screens.entry import SingleEntryScreen
 from junefeed.screens.entries import EntryCollectionScreen
 from junefeed.screens.feeds import FeedScreen
+from junefeed.theme import ROSE_PINE, VARIABLE_DEFAULTS
 
 
 class Junefeed(App):
@@ -20,6 +21,8 @@ class Junefeed(App):
     which displays more information on a given entry.
     """
 
+    CSS_PATH = 'junefeed.tcss'
+
     BINDINGS = [
         ('f', 'push_screen("feeds")'),
     ]
@@ -29,6 +32,12 @@ class Junefeed(App):
         super().__init__()
         self.config = Config()
         self.keybindings = Keybindings()
+        self.register_theme(ROSE_PINE)
+        self.theme = ROSE_PINE.name
+
+    def get_theme_variable_defaults(self) -> dict[str, str]:
+        """Fallbacks for Junefeed's colour roles when another theme is active."""
+        return VARIABLE_DEFAULTS
 
     async def on_mount(self) -> None:
         self.install_screen(EntryCollectionScreen(), 'entry_collection')
