@@ -1,0 +1,82 @@
+/*
+ * Junefeed stylesheet, loaded via Junefeed.CSS_PATH.
+ *
+ * Colours come from the active theme (see theme.py): Textual's standard
+ * variables ($background, $primary, ...) plus Junefeed's own roles
+ * ($entry-read, $entry-highlight, ...). Avoid hard-coded colours here.
+ *
+ * Tip: `textual run --dev junefeed.app:Junefeed` reloads this file live.
+ */
+
+/* ---- Shared ---------------------------------------------------------- */
+
+EntryCollectionScreen > Static,
+FeedScreen > Static {
+    text-wrap: nowrap;
+    text-overflow: clip;
+}
+
+.empty-message {
+    color: $hint;
+}
+
+/* ---- Entry list ------------------------------------------------------ */
+
+EntryCollectionScreen {
+    scrollbar-size-vertical: 0;
+    /* Ported as-is from the old on_mount; 10 rows looks unintended. */
+    scrollbar-size-horizontal: 10;
+}
+
+/* ---- Entry rows (for the upcoming EntryRow widget) ------------------- */
+/*
+ * EntryRow is a ListItem, so ListView adds the -highlight class to the
+ * row under the cursor. Rules here take precedence over ListView's
+ * DEFAULT_CSS, so the default cursor background can be switched off.
+ */
+
+EntryRow {
+    layout: horizontal;
+    background: transparent;
+}
+
+EntryRow.-highlight,
+ListView:focus > EntryRow.-highlight {
+    background: transparent;
+    text-style: none;
+}
+
+EntryRow .marker {
+    width: 2;
+    visibility: hidden;
+}
+
+EntryRow.-highlight .marker {
+    visibility: visible;
+}
+
+EntryRow .feed {
+    width: auto;
+    color: $entry-feed;
+}
+
+EntryRow .title {
+    width: 1fr;
+    color: $entry-unread;
+}
+
+EntryRow.-read .title {
+    color: $entry-read;
+}
+
+EntryRow.-highlight .marker,
+EntryRow.-highlight .feed,
+EntryRow.-highlight .title {
+    color: $entry-highlight;
+}
+
+EntryRow.-read.-highlight .marker,
+EntryRow.-read.-highlight .feed,
+EntryRow.-read.-highlight .title {
+    color: $entry-highlight-read;
+}
